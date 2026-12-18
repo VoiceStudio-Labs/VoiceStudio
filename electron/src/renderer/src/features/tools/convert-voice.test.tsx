@@ -31,7 +31,7 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('@/lib/api/convert', () => ({ convertSpeech: mock.convert }));
 vi.mock('@/hooks/use-recording', () => ({
-  useRecording: () => ({ isRecording: false, isStarting: false, isCleaning: false }),
+  useRecording: () => ({ isRecording: false, isStarting: false }),
 }));
 vi.mock('@/hooks/use-profiles', () => ({
   useProfiles: () => ({
@@ -84,9 +84,10 @@ vi.mock('@/components/waveform-player', () => ({
     <div data-testid={source}>{src}</div>
   ),
 }));
-import { ConvertVoice } from './convert-voice';
+import { ConvertVoice, convertSession } from './convert-voice';
 afterEach(() => {
   cleanup();
+  convertSession.reset();
   clearConversion();
   mock.queryError = false;
   mock.ready = true;
@@ -368,4 +369,24 @@ it('a video that could not be remuxed shows the converted audio with a note', as
   fireEvent.click(screen.getByRole('button', { name: 'convert.convert' }));
   expect(await screen.findByTestId('convert-result')).toHaveTextContent('/api/audio/a.wav');
   expect(screen.getByText('convert.video_audio_only')).toBeInTheDocument();
+});
+
+it('finishes conversion across tab changes', async () => {
+  let finish!: (value: unknown) => void;
+  mock.convert.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const first = mount();
+  first.upload();
+  fireEvent.click(screen.getByRole('button', { name: 'Alpha' }));
+  fireEvent.click(screen.getByRole('button', { name: 'convert.convert' }));
+  first.unmount();
+  expect(mock.convert.mock.calls[0][3].aborted).toBe(false);
+  mount();
+  expect(screen.getByText('common.cancel')).toBeTruthy();
+  await act(async () => finish({ id: 'x', audio_url: '/audio/x.wav', text: 'Voice' }));
+  expect(await screen.findByTestId('convert-result')).toBeTruthy();
 });
