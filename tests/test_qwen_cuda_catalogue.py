@@ -68,6 +68,9 @@ def test_cuda_catalogue_entry_exists_with_correct_fields():
         "speech_tokenizer/config.json",
         "speech_tokenizer/model.safetensors",
         "speech_tokenizer/preprocessor_config.json",
+        # Root preprocessor (processor_class: Qwen3TTSProcessor) ships in
+        # the HF repo and is needed to load the checkpoint processor.
+        "preprocessor_config.json",
     ):
         assert name in required, f"{REPO_ID} required_files missing {name!r}"
     note = entry.get("note") or ""

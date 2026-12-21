@@ -154,9 +154,10 @@ the model is generating. Use a saved reference with a transcript and the
 default speed and duration. The stream is mono, signed 16-bit PCM at 24 kHz.
 
 The optional, manually provisioned CUDA adapter uses model ID `qwen3-tts`.
-See [qwen3-tts](qwen3-tts.md) for its setup, including the isolated
-environment for `faster-qwen3-tts` — it must not be installed into the shared
-backend environment. Both engines use the same VoiceStudio voice library and
+See [qwen3-tts](qwen3-tts.md) for its setup. There is no isolated
+environment for `faster-qwen3-tts` yet — the adapter runs in the backend
+process, so installing it can downgrade the shared backend stack; the
+guide explains the risk and the follow-up isolation work. Both engines use the same VoiceStudio voice library and
 speech API.
 
 
